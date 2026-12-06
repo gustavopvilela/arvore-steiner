@@ -1,0 +1,4 @@
+nome n m k trilha otimo
+instance039 320 640 80 Track3 21517
+instance044 320 10208 80 Track3 16296
+# fonte: github.com/PACE-challenge/SteinerTree-PACE-2018-instances (track3.csv, lower = upper)

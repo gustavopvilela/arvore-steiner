@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.idea/
+preliminar/
+artigos/
+relatorio-steiner/
+Arvore_de_Steiner_Trabalho_Pratico.pdf
+relatorio-steiner-preview.pdf
+relatorio-steiner.zip
+estilo/
+instancias/*.tgz

@@ -1,0 +1,61 @@
+# Rodar pela aba Actions do GitHub: "Calibração e experimento" > Run workflow.
+# Etapa 1: irace do SA e do AG em paralelo (~3 h cada).
+# Etapa 2: 30 sementes por instância, um job por método (~2,5 h cada).
+# Os resultados ficam nos artefatos da execução (resultados-sa, resultados-ag, calibracao-sa, calibracao-ag).
+name: Calibração e experimento
+
+on: workflow_dispatch
+
+jobs:
+  calibrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        metodo: [sa, ag]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - run: Rscript -e 'install.packages("irace")'
+      - run: Rscript calibrar.R ${{ matrix.metodo }} 60 180
+      - uses: actions/upload-artifact@v7
+        with:
+          name: calibracao-${{ matrix.metodo }}
+          path: calibracao/
+          if-no-files-found: error
+
+  experimento:
+    needs: calibrar
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        metodo: [sa, ag]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: calibracao-*
+          merge-multiple: true
+          path: calibracao/
+      - shell: bash  # com "shell: bash" o GitHub liga o pipefail: se o Python falhar, o tee não esconde o erro
+        run: |
+          mkdir -p resultados
+          python experimento.py --metodos ${{ matrix.metodo }} --sementes 30 --processos 4 | tee resultados/log-${{ matrix.metodo }}.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: resultados-${{ matrix.metodo }}
+          path: resultados/
