@@ -9,3 +9,11 @@ relatorio-steiner-preview.pdf
 relatorio-steiner.zip
 estilo/
 instancias/*.tgz
+.claude/
+skills-lock.json
+*-ag/
+*-sa/
+*-ag.zip
+*-sa.zip
+resultados/arvores/
+resultados/graficos/
